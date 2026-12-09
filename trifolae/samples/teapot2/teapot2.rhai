@@ -33,6 +33,11 @@ let body_shape = smoothness(0.5, || {
     assembled - line([8, 0, 32], [55, 0, 59], [8.5, 3.8])
 });
 
+// 底面を z=0 で平らに切る (teapot2_body.rhai と同じ修正)
+let body_flat = smoothness(0.5, || {
+    body_shape - cube(200).move([0, 0, -100])
+});
+
 // ティーポットの蓋 (単体・プリント姿勢: 差し込み部の底面が z=0)
 // 本体側の口は半径 16.5mm、差し込み部は半径 15.9mm (片側 0.6mm の隙間)
 
@@ -47,4 +52,4 @@ let lid_shape = smoothness(1.5, || {
 // 蓋をした状態の高さから、プリント姿勢 (底面 z=0) へ
 
 
-(body_shape + lid_shape).color("#6ca")
+(body_flat + lid_shape).color("#6ca")
