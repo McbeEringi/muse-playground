@@ -1,0 +1,302 @@
+diff --git a/src/scene.rs b/src/scene.rs
+index ca4837b..7c8994d 100644
+--- a/src/scene.rs
++++ b/src/scene.rs
+@@ -510,11 +510,30 @@ impl Scene {
+     }
+ 
+     pub fn wgsl(&self) -> String {
++        let mut sdf_emitter = WgslEmitter::new();
++        let (sdf, _) = self.shape.emit_wgsl("p", true, false, &mut sdf_emitter);
++        let sdf_body = format!(
++            "{}    return {};\n",
++            sdf_emitter.stmts,
++            sdf.unwrap_or_else(|| "1.0e20".to_owned())
++        );
++        let mut material_emitter = WgslEmitter::new();
++        let (_, material) = self.shape.emit_wgsl("p", false, true, &mut material_emitter);
++        let material_body = format!(
++            "{}    return {};\n",
++            material_emitter.stmts,
++            material.unwrap_or_else(|| material_wgsl(Material::default()))
++        );
++        if std::env::var_os("TRIFOLAE_WGSL_STATS").is_some() {
++            eprintln!(
++                "WGSL_STATS sdf={} material={}",
++                sdf_body.len(),
++                material_body.len()
++            );
++        }
+         format!(
+-            "fn scene_sdf(p: vec3<f32>) -> f32 {{\n    return {};\n}}\n\
+-             fn scene_material(p: vec3<f32>) -> vec4<f32> {{\n    return {};\n}}",
+-            self.shape.wgsl(),
+-            self.shape.material_wgsl()
++            "fn scene_sdf(p: vec3<f32>) -> f32 {{\n{sdf_body}}}\n\
++             fn scene_material(p: vec3<f32>) -> vec4<f32> {{\n{material_body}}}"
+         )
+     }
+     pub fn distance(&self, p: [f32; 3]) -> f32 {
+@@ -1297,6 +1316,262 @@ fn vec4_wgsl(value: [f32; 4]) -> String {
+     )
+ }
+ 
++
++// SSA-style WGSL emission: each node binds its distance / material /
++// transformed point with `let`, and parents reference the variable only.
++// This keeps generated size linear in node count instead of duplicating
++// accumulated expressions at every union (see fold_material_wgsl).
++struct WgslEmitter {
++    stmts: String,
++    next: usize,
++}
++
++impl WgslEmitter {
++    fn new() -> Self {
++        Self {
++            stmts: String::new(),
++            next: 0,
++        }
++    }
++
++    fn bind(&mut self, prefix: &str, expr: String) -> String {
++        let name = format!("{prefix}{}", self.next);
++        self.next += 1;
++        self.stmts.push_str(&format!("    let {name} = {expr};\n"));
++        name
++    }
++}
++
++impl Shape {
++    // Emits statements into `e` and returns (distance, material) variable
++    // names for the requested parts. Material blending needs child
++    // distances, so callers that need material also request distance
++    // below union nodes.
++    fn emit_wgsl(
++        &self,
++        p: &str,
++        need_d: bool,
++        need_m: bool,
++        e: &mut WgslEmitter,
++    ) -> (Option<String>, Option<String>) {
++        match self {
++            Shape::Sphere { material, .. }
++            | Shape::Box { material, .. }
++            | Shape::Cylinder { material, .. }
++            | Shape::Cone { material, .. }
++            | Shape::Torus { material, .. }
++            | Shape::TorusKnot { material, .. }
++            | Shape::Line { material, .. }
++            | Shape::Extrude2 { material, .. }
++            | Shape::Revolve2 { material, .. } => {
++                let d = need_d.then(|| e.bind("d", self.wgsl_at(p)));
++                let m = need_m.then(|| material_wgsl(*material));
++                (d, m)
++            }
++            Shape::Translate { offset, shape } => {
++                let q = e.bind("q", format!("(({p}) - {})", vec3_wgsl(*offset)));
++                shape.emit_wgsl(&q, need_d, need_m, e)
++            }
++            Shape::Scale { factor, shape } => {
++                let q = e.bind("q", format!("(({p}) / {})", vec3_wgsl(*factor)));
++                let (d, m) = shape.emit_wgsl(&q, need_d, need_m, e);
++                let min_scale = factor
++                    .iter()
++                    .map(|value| value.abs())
++                    .fold(f32::INFINITY, f32::min);
++                let d = d.map(|d| e.bind("d", format!("({} * {d})", f(min_scale))));
++                (d, m)
++            }
++            Shape::Rotate { degrees, shape } => {
++                let q = e.bind(
++                    "q",
++                    format!("rotate_xyz_inverse(({p}), {})", vec3_wgsl(*degrees)),
++                );
++                shape.emit_wgsl(&q, need_d, need_m, e)
++            }
++            Shape::Matrix {
++                inverse,
++                distance_scale,
++                shape,
++                ..
++            } => {
++                let q = e.bind("q", matrix_point_wgsl(*inverse, p));
++                let (d, m) = shape.emit_wgsl(&q, need_d, need_m, e);
++                let d = d.map(|d| e.bind("d", format!("({} * {d})", f(*distance_scale))));
++                (d, m)
++            }
++            Shape::Bend {
++                amount,
++                distance_scale,
++                shape,
++            } => {
++                let q = e.bind("q", bend_point_wgsl(p, *amount));
++                let (d, m) = shape.emit_wgsl(&q, need_d, need_m, e);
++                let d = d.map(|d| e.bind("d", format!("({} * {d})", f(*distance_scale))));
++                (d, m)
++            }
++            Shape::Elongate { half_length, shape } => {
++                let q = e.bind("q", format!("(abs(({p})) - {})", vec3_wgsl(*half_length)));
++                let point = e.bind(
++                    "q",
++                    format!("(sign(({p})) * max({q}, vec3<f32>(0.0)))"),
++                );
++                let (d, m) = shape.emit_wgsl(&point, need_d, need_m, e);
++                let d = d.map(|d| {
++                    e.bind(
++                        "d",
++                        format!("({d} + min(max(({q}).x, max(({q}).y, ({q}).z)), 0.0))"),
++                    )
++                });
++                (d, m)
++            }
++            Shape::Offset { amount, shape } => {
++                let (d, m) = shape.emit_wgsl(p, need_d, need_m, e);
++                let d = d.map(|d| e.bind("d", format!("({d} - {})", f(*amount))));
++                (d, m)
++            }
++            Shape::Shell { thickness, shape } => {
++                let (d, m) = shape.emit_wgsl(p, need_d, need_m, e);
++                let d = d.map(|d| e.bind("d", format!("(abs({d}) - {})", f(*thickness * 0.5))));
++                (d, m)
++            }
++            Shape::MaterialColor { color, shape } => {
++                let (d, m) = shape.emit_wgsl(p, need_d, need_m, e);
++                let m = m.map(|m| {
++                    e.bind(
++                        "m",
++                        format!(
++                            "vec4<f32>({}, {}, {}, ({m}).a)",
++                            f(color[0]),
++                            f(color[1]),
++                            f(color[2])
++                        ),
++                    )
++                });
++                (d, m)
++            }
++            Shape::MaterialOpacity { opacity, shape } => {
++                let (d, m) = shape.emit_wgsl(p, need_d, need_m, e);
++                let m = m.map(|m| {
++                    e.bind("m", format!("vec4<f32>(({m}).rgb, {})", f(*opacity)))
++                });
++                (d, m)
++            }
++            Shape::Morph { a, b, x } => {
++                let (da, ma) = a.emit_wgsl(p, need_d, need_m, e);
++                let (db, mb) = b.emit_wgsl(p, need_d, need_m, e);
++                let d = match (da, db) {
++                    (Some(da), Some(db)) => {
++                        Some(e.bind("d", format!("mix({da}, {db}, {})", f(*x))))
++                    }
++                    _ => None,
++                };
++                let m = match (ma, mb) {
++                    (Some(ma), Some(mb)) => {
++                        Some(e.bind("m", format!("mix({ma}, {mb}, {})", f(*x))))
++                    }
++                    _ => None,
++                };
++                (d, m)
++            }
++            Shape::SmoothUnion { k, shapes } => {
++                self.emit_fold_wgsl(shapes, p, *k, "smooth_min", need_d, need_m, e)
++            }
++            Shape::SmoothIntersection { k, shapes } => {
++                self.emit_fold_wgsl(shapes, p, *k, "smooth_max", need_d, need_m, e)
++            }
++            Shape::SmoothDifference { k, shapes } => {
++                let mut iter = shapes.iter();
++                let Some(first) = iter.next() else {
++                    let d = need_d.then(|| e.bind("d", "1.0e20".to_owned()));
++                    let m = need_m.then(|| material_wgsl(Material::default()));
++                    return (d, m);
++                };
++                let (mut acc_d, m) = first.emit_wgsl(p, need_d, need_m, e);
++                for shape in iter {
++                    if !need_d {
++                        break;
++                    }
++                    let (d, _) = shape.emit_wgsl(p, true, false, e);
++                    if let (Some(acc), Some(d)) = (acc_d.take(), d) {
++                        acc_d = Some(e.bind(
++                            "d",
++                            format!("smooth_max({acc}, -({d}), {})", f(*k)),
++                        ));
++                    }
++                }
++                (acc_d, m)
++            }
++            Shape::Minkowski { .. } => {
++                let d = need_d.then(|| e.bind("d", self.wgsl_at(p)));
++                let m = need_m.then(|| material_wgsl(Material::default()));
++                (d, m)
++            }
++        }
++    }
++
++    fn emit_fold_wgsl(
++        &self,
++        shapes: &[Shape],
++        p: &str,
++        k: f32,
++        op: &str,
++        need_d: bool,
++        need_m: bool,
++        e: &mut WgslEmitter,
++    ) -> (Option<String>, Option<String>) {
++        let mut acc_d: Option<String> = None;
++        let mut acc_m: Option<String> = None;
++        for shape in shapes {
++            // Material weights are computed from child distances.
++            let (d, m) = shape.emit_wgsl(p, need_d || need_m, need_m, e);
++            match (acc_d.take(), d) {
++                (None, d) => {
++                    acc_d = d;
++                    acc_m = m;
++                }
++                (Some(acc), Some(next)) => {
++                    if need_m {
++                        if let (Some(acc_mat), Some(next_mat)) = (acc_m.take(), m) {
++                            let weight = if op == "smooth_min" {
++                                if k <= 0.0 {
++                                    format!("select(0.0, 1.0, ({next}) < ({acc}))")
++                                } else {
++                                    format!(
++                                        "clamp(0.5 + 0.5 * (({acc}) - ({next})) / {}, 0.0, 1.0)",
++                                        f(k)
++                                    )
++                                }
++                            } else if k <= 0.0 {
++                                format!("select(0.0, 1.0, ({next}) > ({acc}))")
++                            } else {
++                                format!(
++                                    "clamp(0.5 + 0.5 * (({next}) - ({acc})) / {}, 0.0, 1.0)",
++                                    f(k)
++                                )
++                            };
++                            acc_m = Some(
++                                e.bind("m", format!("mix({acc_mat}, {next_mat}, {weight})")),
++                            );
++                        }
++                    }
++                    acc_d = Some(e.bind("d", format!("{op}({acc}, {next}, {})", f(k))));
++                }
++                (Some(acc), None) => {
++                    acc_d = Some(acc);
++                }
++            }
++        }
++        if acc_d.is_none() && need_d {
++            acc_d = Some(e.bind("d", "1.0e20".to_owned()));
++        }
++        if acc_m.is_none() && need_m {
++            acc_m = Some(material_wgsl(Material::default()));
++        }
++        (acc_d, acc_m)
++    }
++}
++
+ fn fold_wgsl(shapes: &[Shape], p: &str, k: f32, op: &str) -> String {
+     let mut iter = shapes.iter();
+     let mut result = iter
