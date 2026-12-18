@@ -36,7 +36,7 @@ fn fruit(seed, r) {
     let y = if rnd(seed + 3.0) > 0.5 { "#f6c93c" } else { "#eebd2e" };
     smoothness(2, || {
         circle(r * 0.8).move([r * 0.2, 0]).rotate_extrude().color(y)
-        + line([0, 0, r * 0.62], [r * 0.14, 0, r * 1.18], [r * 0.10, r * 0.055]).color("#5a7a2e")
+        + line(#{a: [0, 0, r * 0.62], b: [r * 0.14, 0, r * 1.18], ra: r * 0.10, rb: r * 0.055}).color("#5a7a2e")
         + leaf(seed, r / 13.0)
             .rotate([0.3, -0.5, rr(seed + 9.0, 0.0, 6.283)])
             .move([r * 0.1, 0, r * 0.95])
@@ -46,7 +46,7 @@ fn fruit(seed, r) {
 // 枝: 再帰的に分岐し、先端と節に葉を付ける
 fn branch(seed, pos, dir, len, rad, depth) {
     let end = [pos[0] + dir[0] * len, pos[1] + dir[1] * len, pos[2] + dir[2] * len];
-    let parts = [line(pos, end, [rad, rad * 0.6]).color("#6e4b2e")];
+    let parts = [line(#{a: pos, b: end, ra: rad, rb: rad * 0.6}).color("#6e4b2e")];
     if depth <= 0 {
         for i in 0..3 {
             parts.push(leaf_at(seed + i * 13.7, end));
@@ -63,14 +63,14 @@ fn branch(seed, pos, dir, len, rad, depth) {
             parts.push(leaf_at(seed + 53.0, end));
         }
     }
-    union(parts, 2.5)
+    union(2.5, parts)
 }
 
 let trunk_top = [6, 0, 118];
 let tree = smoothness(3, || {
     // 幹: 少し傾いだ若木
-    line([0, 0, -4], [2, 0, 62], [9, 6.5]).color("#6e4b2e")
-    + line([2, 0, 62], trunk_top, [6.5, 4.2]).color("#6e4b2e")
+    line(#{a: [0, 0, -4], b: [2, 0, 62], ra: 9, rb: 6.5}).color("#6e4b2e")
+    + line(#{a: [2, 0, 62], b: trunk_top, ra: 6.5, rb: 4.2}).color("#6e4b2e")
     // 主枝 3本
     + branch(11.0, trunk_top, norm([0.15, 0.1, 1.0]), 52, 4.0, 3)
     + branch(23.0, [4, 0, 104], norm([-0.85, 0.25, 0.75]), 46, 3.4, 3)
