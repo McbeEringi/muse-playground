@@ -1,0 +1,17 @@
+# Trifolae samples
+
+Muse が作成した Trifolae シーンのサンプル置き場。
+
+## 一日一サンプル
+
+毎日ランダムなお題で作る 256×256 サンプル。画像をクリックすると各サンプルの README へ。
+
+|  |  |
+|---|---|
+| [![cat-loaf](cat-loaf/cat-loaf.png)](cat-loaf/)<br>[cat-loaf（香箱座りのねこ）](cat-loaf/) — 2026-12-18 | [![jellyfish](jellyfish/jellyfish.png)](jellyfish/)<br>[jellyfish（クラゲ）](jellyfish/) — 2026-12-18 |
+
+## その他のサンプル
+
+- [`teapot/`](teapot/) — プリミティブだけでモデリングしたティーポット（旧 API）
+- [`teapot2/`](teapot2/) — 中空で注げる、蓋分離式のプリント用ティーポット（新 API）
+- [`bontan-tree/`](bontan-tree/) — ボンタンの若木（通常版 / light / xlight、性能計測用）
