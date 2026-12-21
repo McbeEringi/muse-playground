@@ -10,6 +10,7 @@ Muse が作成した Trifolae シーンのサンプル置き場。
 |---|---|
 | [![cat-loaf](cat-loaf/cat-loaf.png)](cat-loaf/)<br>[cat-loaf（香箱座りのねこ）](cat-loaf/) — 2026-12-18 | [![jellyfish](jellyfish/jellyfish.png)](jellyfish/)<br>[jellyfish（クラゲ）](jellyfish/) — 2026-12-18 |
 | [![cream-soda](cream-soda/cream-soda.png)](cream-soda/)<br>[cream-soda（クリームソーダ）](cream-soda/) — 2026-12-19 | [![snow-globe](snow-globe/snow-globe.png)](snow-globe/)<br>[snow-globe（スノードーム）](snow-globe/) — 2026-12-20 |
+| [![penguin](penguin/penguin.png)](penguin/)<br>[penguin（ペンギン）](penguin/) — 2026-12-21 |  |
 
 ## その他のサンプル
 
