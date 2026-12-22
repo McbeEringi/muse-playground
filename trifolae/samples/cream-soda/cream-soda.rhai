@@ -1,15 +1,15 @@
-// クリームソーダ (cream soda) — 半透明のグラスとソーダ、.reflact で屈折
+// クリームソーダ (cream soda) — 半透明のグラスとソーダ、.refract で屈折
 // グラス: 円錐台の殻を上で切って開口に。底は円柱の足
 smoothness(2, || {
     cone(#{r1: 20, r2: 26, h: 58}).moveZ(29).shell(2.5)
         - cube([90, 90, 24]).moveZ(66) +
     cylinder(21, 5, 2).moveZ(2.5)
-}).color("#dff4f2").opacity(0.28).reflact(1.5) +
+}).color("#dff4f2").opacity(0.28).refract(1.5) +
 // グラスの縁
-torus(25.2).offset(1.9).moveZ(54).color("#eefaf8").opacity(0.45).reflact(1.5) +
+torus(25.2).offset(1.9).moveZ(54).color("#eefaf8").opacity(0.45).refract(1.5) +
 // メロンソーダ: グラスの内側に少し小さく。屈折で泡が歪んで見える
 cone(#{r1: 17.2, r2: 22.6, h: 49}).moveZ(27.5)
-    .color("#17a85c").opacity(0.78).reflact(1.33) +
+    .color("#17a85c").opacity(0.78).refract(1.33) +
 // 泡 (ソーダの中と表面)
 sphere(3.2).move([8, 3, 18]).color("#eafff2").opacity(0.4) +
 sphere(2.4).move([-6, 9, 30]).color("#eafff2").opacity(0.4) +
