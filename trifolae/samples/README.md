@@ -12,6 +12,7 @@ Muse が作成した Trifolae シーンのサンプル置き場。
 | [![cream-soda](cream-soda/cream-soda.png)](cream-soda/)<br>[cream-soda（クリームソーダ）](cream-soda/) — 2026-12-19 | [![snow-globe](snow-globe/snow-globe.png)](snow-globe/)<br>[snow-globe（スノードーム）](snow-globe/) — 2026-12-20 |
 | [![penguin](penguin/penguin.png)](penguin/)<br>[penguin（ペンギン）](penguin/) — 2026-12-21 | [![daruma](daruma/daruma.png)](daruma/)<br>[daruma（だるま）](daruma/) — 2026-12-22 |
 | [![reindeer](reindeer/reindeer.png)](reindeer/)<br>[reindeer（トナカイ）](reindeer/) — 2026-12-23 | [![christmas-cake](christmas-cake/christmas-cake.png)](christmas-cake/)<br>[christmas-cake（クリスマスケーキ）](christmas-cake/) — 2026-12-24 |
+| [![snowman](snowman/snowman.png)](snowman/)<br>[snowman（雪だるま）](snowman/) — 2026-12-25 |  |
 
 ## その他のサンプル
 
