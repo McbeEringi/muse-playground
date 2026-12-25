@@ -1,13 +1,13 @@
 # Trifolae ティーポット
 
-Trifolae のプリミティブ（sphere / cube / cylinder）と CSG（smooth_union / difference / intersection / hull）だけでモデリングしたティーポット。
+Trifolae のプリミティブ（sphere / cube / cylinder）と CSG（union / difference / intersection）と lineだけでモデリングしたティーポット。
 
 - `teapot.rhai` — シーンファイル（単位 mm、+Z up、約110 × 75mm）
 
 ## 構成
 
-- 胴体: 球2個の smooth_union でふっくらした輪郭にし、底を cube の difference で平らにカット。台座は円柱
-- 注ぎ口: 球2個の hull で先細りの管を作り、先端を回転させた cube の difference で斜めにカット
+- 胴体: 球2個の union（smoothness 付き） でふっくらした輪郭にし、底を cube の difference で平らにカット。台座は円柱
+- 注ぎ口: line（両端半径 ra/rb）で先細りの管を作り、先端を回転させた cube の difference で斜めにカット
 - 取っ手: 円柱2本の difference で中空リングを作り、cube の intersection で外側半分だけ残した
 - 蓋: 潰した球 + 円柱スカート + つまみの球
 

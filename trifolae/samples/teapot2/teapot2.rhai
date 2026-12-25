@@ -13,7 +13,7 @@ let wall = mid.shell(2.4);
 let lip = torus(17).offset(2.4).move([0, 0, 58.5]);
 
 // 注ぎ口 (先細り)
-let spout = line([26, 0, 36], [50, 0, 56], [11.5, 6.5]);
+let spout = line(#{a: [26, 0, 36], b: [50, 0, 56], ra: 11.5, rb: 6.5});
 
 // 取っ手: トーラスを内側で切り落とす
 let handle = smoothness(0.5, || {
@@ -30,7 +30,7 @@ let assembled = smoothness(4.0, || {
 // 注ぎ口の流路 (内部から貫通)
 // 肩の壁に近い所を通るので、スムーズを小さくして壁への干渉を避ける
 let body_shape = smoothness(0.5, || {
-    assembled - line([8, 0, 32], [55, 0, 59], [8.5, 3.8])
+    assembled - line(#{a: [8, 0, 32], b: [55, 0, 59], ra: 8.5, rb: 3.8})
 });
 
 // 底面を z=0 で平らに切る (teapot2_body.rhai と同じ修正)
