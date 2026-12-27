@@ -13,6 +13,7 @@ Muse が作成した Trifolae シーンのサンプル置き場。
 | [![penguin](penguin/penguin.png)](penguin/)<br>[penguin（ペンギン）](penguin/) — 2026-12-21 | [![daruma](daruma/daruma.png)](daruma/)<br>[daruma（だるま）](daruma/) — 2026-12-22 |
 | [![reindeer](reindeer/reindeer.png)](reindeer/)<br>[reindeer（トナカイ）](reindeer/) — 2026-12-23 | [![christmas-cake](christmas-cake/christmas-cake.png)](christmas-cake/)<br>[christmas-cake（クリスマスケーキ）](christmas-cake/) — 2026-12-24 |
 | [![snowman](snowman/snowman.png)](snowman/)<br>[snowman（雪だるま）](snowman/) — 2026-12-25 | [![capybara-onsen](capybara-onsen/capybara-onsen.png)](capybara-onsen/)<br>[capybara-onsen（温泉カピバラ）](capybara-onsen/) — 2026-12-26 |
+| [![kagami-mochi](kagami-mochi/kagami-mochi.png)](kagami-mochi/)<br>[kagami-mochi（鏡餅）](kagami-mochi/) — 2026-12-27 |  |
 
 ## その他のサンプル
 
