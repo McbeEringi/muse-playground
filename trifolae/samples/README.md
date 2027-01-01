@@ -15,7 +15,7 @@ Muse が作成した Trifolae シーンのサンプル置き場。
 | [![snowman](snowman/snowman.png)](snowman/)<br>[snowman（雪だるま）](snowman/) — 2026-12-25 | [![capybara-onsen](capybara-onsen/capybara-onsen.png)](capybara-onsen/)<br>[capybara-onsen（温泉カピバラ）](capybara-onsen/) — 2026-12-26 |
 | [![kagami-mochi](kagami-mochi/kagami-mochi.png)](kagami-mochi/)<br>[kagami-mochi（鏡餅）](kagami-mochi/) — 2026-12-27 | [![fukurou](fukurou/fukurou.png)](fukurou/)<br>[fukurou（ふくろう）](fukurou/) — 2026-12-28 |
 | [![kadomatsu](kadomatsu/kadomatsu.png)](kadomatsu/)<br>[kadomatsu（門松）](kadomatsu/) — 2026-12-29 | [![kotatsu-mikan](kotatsu-mikan/kotatsu-mikan.png)](kotatsu-mikan/)<br>[kotatsu-mikan（こたつみかん）](kotatsu-mikan/) — 2026-12-30 |
-| [![toshikoshi-soba](toshikoshi-soba/toshikoshi-soba.png)](toshikoshi-soba/)<br>[toshikoshi-soba（年越しそば）](toshikoshi-soba/) — 2026-12-31 |  |
+| [![toshikoshi-soba](toshikoshi-soba/toshikoshi-soba.png)](toshikoshi-soba/)<br>[toshikoshi-soba（年越しそば）](toshikoshi-soba/) — 2026-12-31 | [![tako-age](tako-age/tako-age.png)](tako-age/)<br>[tako-age（凧揚げ）](tako-age/) — 2027-01-01 |
 
 ## その他のサンプル
 
