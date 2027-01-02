@@ -16,6 +16,7 @@ Muse が作成した Trifolae シーンのサンプル置き場。
 | [![kagami-mochi](kagami-mochi/kagami-mochi.png)](kagami-mochi/)<br>[kagami-mochi（鏡餅）](kagami-mochi/) — 2026-12-27 | [![fukurou](fukurou/fukurou.png)](fukurou/)<br>[fukurou（ふくろう）](fukurou/) — 2026-12-28 |
 | [![kadomatsu](kadomatsu/kadomatsu.png)](kadomatsu/)<br>[kadomatsu（門松）](kadomatsu/) — 2026-12-29 | [![kotatsu-mikan](kotatsu-mikan/kotatsu-mikan.png)](kotatsu-mikan/)<br>[kotatsu-mikan（こたつみかん）](kotatsu-mikan/) — 2026-12-30 |
 | [![toshikoshi-soba](toshikoshi-soba/toshikoshi-soba.png)](toshikoshi-soba/)<br>[toshikoshi-soba（年越しそば）](toshikoshi-soba/) — 2026-12-31 | [![tako-age](tako-age/tako-age.png)](tako-age/)<br>[tako-age（凧揚げ）](tako-age/) — 2027-01-01 |
+| [![axolotl](axolotl/axolotl.png)](axolotl/)<br>[axolotl（ウーパールーパー）](axolotl/) — 2027-01-02 |  |
 
 ## その他のサンプル
 
